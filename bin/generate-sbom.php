@@ -32,7 +32,13 @@ usort($packages, static fn (array $a, array $b): int => strcmp((string) $a['name
 
 $components = array_map('componentFor', $packages);
 
-$serial = 'urn:uuid:'.deterministicUuid(implode('|', array_column($components, 'purl')));
+// Both the tool name and the UUID namespace derive from composer.json, so they
+// cannot drift out of sync with the package when this script is copied between
+// repositories (it shipped here identifying itself as laravel-id's generator).
+$package = (string) $self['name'];
+$shortName = basename($package);
+
+$serial = 'urn:uuid:'.deterministicUuid($package.':'.implode('|', array_column($components, 'purl')));
 
 $bom = [
     'bomFormat' => 'CycloneDX',
@@ -42,14 +48,14 @@ $bom = [
     'metadata' => [
         'tools' => [[
             'vendor' => 'cboxdk',
-            'name' => 'laravel-id-sbom',
+            'name' => $shortName.'-sbom',
             'version' => '1.0.0',
         ]],
         'component' => [
             'type' => 'library',
-            'bom-ref' => (string) $self['name'],
-            'name' => (string) $self['name'],
-            'purl' => 'pkg:composer/'.$self['name'],
+            'bom-ref' => $package,
+            'name' => $package,
+            'purl' => 'pkg:composer/'.$package,
         ],
     ],
     'components' => $components,
@@ -121,7 +127,7 @@ function licenseEntries(array|string $license): array
 
 function deterministicUuid(string $seed): string
 {
-    $hash = md5('cboxdk/laravel-id:'.$seed);
+    $hash = md5($seed);
 
     return sprintf(
         '%s-%s-4%s-%s-%s',
