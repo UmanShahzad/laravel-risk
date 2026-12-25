@@ -18,6 +18,7 @@ use Cbox\Risk\Registry\DefaultSignalRegistry;
 use Cbox\Risk\Signals\HoneypotSignal;
 use Cbox\Risk\Signals\IpReputationSignal;
 use Cbox\Risk\Signals\VelocitySignal;
+use Cbox\Risk\Signals\VpnDetectionSignal;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Routing\Router;
@@ -71,6 +72,17 @@ final class RiskServiceProvider extends ServiceProvider
             $this->configFloat('risk.honeypot_signal.too_fast_points', 60),
             $this->configInt('risk.honeypot_signal.min_seconds', 2),
         ));
+
+        // Opt-in: only resolved when the host lists it in risk.signals.
+        $this->app->bind(VpnDetectionSignal::class, function (Application $app): VpnDetectionSignal {
+            $key = config('risk.vpndetection.key');
+
+            return new VpnDetectionSignal(
+                $app->make(Cache::class),
+                is_string($key) ? $key : '',
+                $this->configFloat('risk.vpndetection.points', 20),
+            );
+        });
 
         $this->app->singleton(RiskScorer::class, function (Application $app): RiskScorer {
             $registry = $app->make(SignalRegistry::class);

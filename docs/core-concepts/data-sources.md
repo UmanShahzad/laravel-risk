@@ -8,8 +8,8 @@ weight: 9
 
 Free-core signals use only sources with clean licenses and no paid gate. Paid /
 keyed providers are strictly opt-in. Nothing here sends your users' data to a third
-party except where you explicitly enable it (StopForumSpam, and any paid driver you
-add).
+party except where you explicitly enable it (StopForumSpam, VPNDetection, and any paid
+driver you add).
 
 ## Shipped (free-core)
 
@@ -28,6 +28,7 @@ The honeypot and user-agent signals use **no external data** at all.
 | Source | Used by | License | Cost / limits |
 |--------|---------|---------|---------------|
 | [StopForumSpam API](https://www.stopforumspam.com/) | `ip.stopforumspam` | Data is **CC BY-NC** — fine for a self-hoster protecting their own site, not for resale | Free; ~20k lookups/day. Cached per IP, short timeout, fail-open. For high volume prefer the downloadable dump behind a custom `IpReputation`. |
+| [VPNDetection API](https://vpndetection.io/) | `ip.vpndetection` | Their [terms](https://vpndetection.io/terms) and [privacy policy](https://vpndetection.io/privacy) | A free key answers the VPN flag, a paid key the proxy flags too. Cached per IP, short timeout, fail-open. |
 
 ## Opt-in (bring your own key / implementation)
 

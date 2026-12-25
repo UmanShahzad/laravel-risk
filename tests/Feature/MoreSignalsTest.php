@@ -6,6 +6,7 @@ use Cbox\Risk\Signals\MxRecordSignal;
 use Cbox\Risk\Signals\StopForumSpamSignal;
 use Cbox\Risk\Signals\TorExitSignal;
 use Cbox\Risk\Signals\VelocitySignal;
+use Cbox\Risk\Signals\VpnDetectionSignal;
 use Cbox\Risk\Testing\FakeMailDomainResolver;
 use Cbox\Risk\Testing\FakeTorExitNodes;
 use Cbox\Risk\ValueObjects\RiskContext;
@@ -82,4 +83,54 @@ it('fails open when StopForumSpam is unreachable', function (): void {
     $signal = new StopForumSpamSignal(Cache::store());
 
     expect($signal->evaluate(new RiskContext(action: 'register', ip: '45.9.9.9')))->toBeNull();
+});
+
+// ---- VpnDetectionSignal (opt-in, external, cached, fail-open) ----------------
+
+it('flags a VPN address, sends the key, and caches the lookup', function (): void {
+    Http::fake(['api.vpndetection.io/*' => Http::response(['ip' => '45.9.9.9', 'is_vpn' => true, 'is_tor' => false])]);
+    config()->set('risk.vpndetection.key', 'secret');
+
+    $signal = app(VpnDetectionSignal::class);
+    $ctx = new RiskContext(action: 'register', ip: '45.9.9.9');
+    $result = $signal->evaluate($ctx);
+
+    expect($result?->points)->toBe(20.0)
+        ->and($result?->reason)->toBe('request comes through a VPN');
+
+    // Second call is served from cache (no extra HTTP request).
+    $signal->evaluate($ctx);
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://api.vpndetection.io/45.9.9.9'
+        && $request->hasHeader('Authorization', 'Bearer secret'));
+});
+
+it('names the kind of proxy a paid key reports', function (): void {
+    Http::fake(['api.vpndetection.io/*' => Http::response(['is_vpn' => false, 'is_resproxy' => true])]);
+
+    $result = (new VpnDetectionSignal(Cache::store()))->evaluate(new RiskContext(action: 'register', ip: '45.9.9.9'));
+
+    expect($result?->meta['kind'] ?? null)->toBe('residential proxy');
+});
+
+it('scores nothing when VPNDetection leaves the flag out or is unreachable', function (int $status, array $body): void {
+    Http::fake(['api.vpndetection.io/*' => Http::response($body, $status)]);
+
+    $result = (new VpnDetectionSignal(Cache::store()))->evaluate(new RiskContext(action: 'register', ip: '45.9.9.9'));
+
+    expect($result)->toBeNull();
+})->with([
+    'no is_vpn' => [200, ['ip' => '45.9.9.9', 'is_tor' => false]],
+    'clean' => [200, ['is_vpn' => false]],
+    'spent quota' => [429, ['error' => 'quota']],
+    'server error' => [500, []],
+]);
+
+it('never sends a private address to VPNDetection', function (): void {
+    Http::fake();
+
+    $signal = new VpnDetectionSignal(Cache::store());
+
+    expect($signal->evaluate(new RiskContext(action: 'register', ip: '10.0.0.5')))->toBeNull();
+    Http::assertNothingSent();
 });

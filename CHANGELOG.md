@@ -4,6 +4,13 @@ All notable changes to `cboxdk/laravel-risk` are documented here. Format:
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning:
 [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Opt-in `VpnDetectionSignal`: scores requests through a VPN or a proxy, on your own
+  key (cached, short-timeout, fail-open).
+
 ## [1.1.1]
 
 ### Fixed

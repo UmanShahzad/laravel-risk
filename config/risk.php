@@ -40,6 +40,9 @@ return [
 
         // Opt-in (external API, CC BY-NC data) — uncomment to enable:
         // Cbox\Risk\Signals\StopForumSpamSignal::class,
+
+        // Opt-in (external API, set risk.vpndetection.key) — uncomment to enable:
+        // Cbox\Risk\Signals\VpnDetectionSignal::class,
     ],
 
     /*
@@ -55,6 +58,7 @@ return [
         'ip.reputation' => 1.0,
         'ip.tor_exit' => 1.0,
         'ip.stopforumspam' => 1.0,
+        'ip.vpndetection' => 1.0,
     ],
 
     /*
@@ -76,6 +80,16 @@ return [
         'strong_points' => 50,
         'medium_level' => 3,
         'medium_points' => 25,
+    ],
+
+    /*
+     * VPNDetection signal (opt-in). A free key answers the VPN flag, a paid one the
+     * proxy flags too. The request IP is sent to their API; its terms are linked in
+     * docs/core-concepts/data-sources.md.
+     */
+    'vpndetection' => [
+        'key' => env('VPNDETECTION_API_KEY', ''),
+        'points' => 20,
     ],
 
     /*

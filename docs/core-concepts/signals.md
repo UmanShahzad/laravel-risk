@@ -31,6 +31,7 @@ outcome = most severe band in `thresholds` that score reaches
 | `ip.reputation` | IP on ≥ `strong_level` blocklists | `strong_points` (50) | `risk.ip_reputation` |
 | `ip.tor_exit` | IP is a Tor exit node | 20 | — |
 | `ip.stopforumspam` | IP appears on StopForumSpam (opt-in) | 40 | in the signal's constructor |
+| `ip.vpndetection` | IP is a VPN or a proxy (opt-in) | `points` (20) | `risk.vpndetection` |
 
 ## Weights
 

@@ -43,8 +43,11 @@ leaving your server.
 | **IP reputation** | Addresses on many blocklists | [stamparm/ipsum](https://github.com/stamparm/ipsum) (Unlicense) via `risk:refresh-ipsum` |
 | **Tor exit** | Requests via a Tor exit node (moderate) | [official list](https://check.torproject.org/torbulkexitlist) via `risk:refresh-tor` |
 
-**Opt-in signal** (ships, enable in config): **StopForumSpam** — cached, short
-timeout, fail-open (data is CC BY-NC, fine for self-hosters).
+**Opt-in signals** (ship, enable in config): **StopForumSpam** — cached, short
+timeout, fail-open (data is CC BY-NC, fine for self-hosters) — and
+[**VPNDetection**](https://vpndetection.io/),
+which scores requests through a VPN or a proxy on your own key, cached and
+fail-open the same way.
 
 **Opt-in drivers** (bring your own key/implementation): AbuseIPDB, Spamhaus DQS,
 Project Honey Pot, IPQualityScore, MaxMind GeoLite2, HIBP breach API — each a
